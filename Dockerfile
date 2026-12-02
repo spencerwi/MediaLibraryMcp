@@ -1,20 +1,23 @@
 # syntax=docker/dockerfile:1
 
-# Build the server.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
+# Build the server. .NET 11 images are Ubuntu 26.04 based ("resolute"); there is
+# no noble or Debian variant for this major version.
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
 WORKDIR /src
-COPY MediaLibraryMcp.fsproj ./
-RUN dotnet restore MediaLibraryMcp.fsproj
-COPY . ./
-RUN dotnet publish MediaLibraryMcp.fsproj -c Release -o /app --no-restore
+COPY global.json ./
+COPY src/Directory.Build.props src/
+COPY src/MediaLibraryMcp/MediaLibraryMcp.fsproj src/MediaLibraryMcp/
+RUN dotnet restore src/MediaLibraryMcp/MediaLibraryMcp.fsproj
+COPY src/ src/
+RUN dotnet publish src/MediaLibraryMcp/MediaLibraryMcp.fsproj -c Release -o /app --no-restore
 
 # Create the default library roots so the app can write to them even when no
 # volumes are mounted (writes then land in the container's ephemeral layer).
 RUN mkdir -p /media/music /media/audiobooks
 
 # Run on the smallest ASP.NET Core runtime image. Chiseled images have no shell
-# or package manager.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS runtime
+# or package manager. .NET 11's Ubuntu images are "resolute" (26.04).
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled AS runtime
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=build --chown=1000:1000 /media /media

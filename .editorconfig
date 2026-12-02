@@ -1,0 +1,23 @@
+# EditorConfig: https://editorconfig.org
+# The [*.fs] section is also read by Fantomas (run with `dotnet fantomas .`).
+# Available options: https://fsprojects.github.io/fantomas/docs/end-users/Configuration.html
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.fs]
+indent_size = 4
+max_line_length = 120
+fsharp_bar_before_discriminated_union_declaration = false
+
+[*.{fsproj,csproj,props,targets,slnx,xml,json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

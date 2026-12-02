@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MediaLibraryMcp/MediaLibraryMcp.fsproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MediaLibraryMcp.Tests/MediaLibraryMcp.Tests.fsproj" />
+  </Folder>
+</Solution>

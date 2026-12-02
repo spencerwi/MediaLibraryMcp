@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Scoped to src/ on purpose: the test project keeps warnings as warnings so
+       that analyzer suggestions never break the build. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

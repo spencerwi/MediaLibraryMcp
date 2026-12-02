@@ -2,20 +2,24 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
   </PropertyGroup>
 
+  <!-- Compile order is the layering: nothing above MediaLibraryTools.fs may
+       mention an MCP type. -->
   <ItemGroup>
     <Compile Include="LibraryConfig.fs" />
     <Compile Include="LibraryStorage.fs" />
-    <Compile Include="McpUtils.fs" />
-    <Compile Include="MediaLibrary.fs" />
+    <Compile Include="FileUpload.fs" />
+    <Compile Include="McpToolResults.fs" />
+    <Compile Include="McpConfirmations.fs" />
+    <Compile Include="MediaLibraryTools.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FSharp.Core" Version="10.1.203" />
+    <PackageReference Include="FSharp.Core" Version="11.0.101" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
   </ItemGroup>
 
