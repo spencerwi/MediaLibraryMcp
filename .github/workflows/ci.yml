@@ -19,8 +19,11 @@ jobs:
 
   # The Dockerfile hardcodes the paths of the project and props files, so a
   # source move that misses it is only caught here.
-  docker-build:
+  podman-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t medialibrarymcp:ci .
+      # GitHub's Ubuntu runner images already ship Podman, so there is nothing
+      # to install. sudo avoids depending on rootless subuid/subgid setup,
+      # which the runner image does not configure.
+      - run: sudo podman build -t medialibrarymcp:ci .
