@@ -2,6 +2,9 @@ name: CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -27,3 +30,32 @@ jobs:
       # to install. sudo avoids depending on rootless subuid/subgid setup,
       # which the runner image does not configure.
       - run: sudo podman build -t medialibrarymcp:ci .
+
+  # A pushed git tag publishes the image as ghcr.io/<owner>/<repo>:<tag> and
+  # moves :latest to that image. The image tag is the git tag name, so `1.0.0`
+  # produces `:1.0.0`.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [build-and-test, podman-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute image name
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "VERSION=${GITHUB_REF_NAME//[^A-Za-z0-9_.-]/-}" >> "$GITHUB_ENV"
+      - name: Build release image
+        run: sudo podman build -t "$IMAGE:$VERSION" .
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        run: echo "$GHCR_TOKEN" | sudo podman login ghcr.io -u "$GHCR_USER" --password-stdin
+      - name: Push release image
+        run: |
+          sudo podman push "$IMAGE:$VERSION"
+          sudo podman tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          sudo podman push "$IMAGE:latest"
